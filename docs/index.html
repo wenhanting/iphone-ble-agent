@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>iPhone-BLE-Agent — 10秒浏览器一键刷机 | Web Flasher</title>
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --ink: #111111;
+      --muted: #5a5a5a;
+      --border: #e6e6e6;
+      --accent: #111111;
+      --accent-hover: #2d2d2d;
+      --badge-bg: #f1f1f1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 42px;
+    }
+    .brand {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .nav-links {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      font-size: 14px;
+    }
+    .nav-links a {
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+    }
+    .nav-links a:hover { border-bottom-color: var(--ink); }
+    .lang-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    h1 {
+      font-size: clamp(28px, 4.5vw, 40px);
+      line-height: 1.2;
+      margin: 0 0 14px;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      font-size: 16px;
+      color: var(--muted);
+      margin: 0 0 28px;
+      max-width: 640px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 32px;
+    }
+    .badge {
+      background: var(--badge-bg);
+      color: var(--ink);
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+    .flash-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 32px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+    }
+    .flash-card h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+    .flash-card p {
+      margin: 0 0 22px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    esp-web-install-button {
+      --esp-tools-button-color: #111111;
+      --esp-tools-button-text-color: #ffffff;
+      --esp-tools-button-border-radius: 10px;
+    }
+    .custom-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 26px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .custom-btn:hover { background: var(--accent-hover); }
+    .warn-note {
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .step-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .step-card h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+    }
+    .step-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .hw-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 24px;
+      margin-bottom: 32px;
+    }
+    .hw-box h3 { margin: 0 0 10px; font-size: 16px; }
+    .hw-box ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .hw-box li { margin-bottom: 6px; }
+    .compliance {
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .compliance a { color: var(--ink); text-decoration: none; }
+    [data-lang="en"] { display: none; }
+    body.en [data-lang="zh"] { display: none; }
+    body.en [data-lang="en"] { display: block; }
+    body.en span[data-lang="en"], body.en a[data-lang="en"] { display: inline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">Hanting Wen · CS Fusion</div>
+      <div class="nav-links">
+        <a href="https://github.com/wenhanting/iphone-ble-agent" target="_blank" rel="noopener">GitHub Repo</a>
+        <button class="lang-btn" id="toggleLang">EN / 中文</button>
+      </div>
+    </header>
+
+    <h1 data-lang="zh">iPhone-BLE-Agent 在线刷机台</h1>
+    <h1 data-lang="en">iPhone-BLE-Agent Web Flasher</h1>
+
+    <p class="lead" data-lang="zh">
+      用一块 30 元的 ESP32-S3 开发板，给任意 AI 大模型装上“物理蓝牙键鼠手”操控真实 iPhone。免越狱、零手机插件，浏览器 10 秒一键刷入 v2.0 固件。
+    </p>
+    <p class="lead" data-lang="en">
+      Turn a $5 ESP32-S3 board into a native BLE Mouse + Keyboard physical controller for any real iPhone. No jailbreak, no companion app. Flash v2.0 firmware directly in Chrome/Edge in 10 seconds.
+    </p>
+
+    <div class="badges">
+      <span class="badge">Firmware v2.0.0</span>
+      <span class="badge">ESP32-S3 (N16R8)</span>
+      <span class="badge">BLE Mouse + Keyboard HID</span>
+      <span class="badge">Minimum-Jerk Curved Motion</span>
+      <span class="badge">MIT License</span>
+    </div>
+
+    <section class="flash-card">
+      <h2 data-lang="zh">连接开发板，一键刷入固件</h2>
+      <h2 data-lang="en">Connect Your ESP32-S3 & Flash</h2>
+      <p data-lang="zh">
+        请使用 <strong>Chrome 或 Edge 桌面浏览器</strong>，用支持数据传输的 Type-C 线插到开发板标有 <code>COM</code> / <code>TTL</code> 的接口后点击下方按钮。
+      </p>
+      <p data-lang="en">
+        Use <strong>Chrome or Edge on desktop</strong>. Plug a data-capable USB-C cable into the board's <code>COM</code> / <code>TTL</code> port, then click below.
+      </p>
+
+      <esp-web-install-button manifest="./manifest.json">
+        <button slot="activate" class="custom-btn">
+          <span data-lang="zh">⚡ 连接串口并一键刷入 v2.0 固件</span>
+          <span data-lang="en">⚡ Connect & Flash v2.0 Firmware</span>
+        </button>
+        <span slot="unsupported" class="warn-note">
+          当前浏览器不支持 Web Serial，请改用桌面版 Chrome 或 Edge 打开本页。/ Please open in desktop Chrome or Edge.
+        </span>
+      </esp-web-install-button>
+
+      <div class="warn-note" data-lang="zh">
+        提示：若 Mac 用双头 Type-C 线识别不到串口，请换用 USB-A 转 C 数据线 + 转接头/扩展坞（部分国产 ESP32-S3 未焊 CC 下拉电阻）。
+      </div>
+      <div class="warn-note" data-lang="en">
+        Tip: If a C-to-C cable isn't detected on Mac, use a USB-A to USB-C data cable via a hub/adapter.
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="step-card">
+        <div class="step-num">STEP 01</div>
+        <h3 data-lang="zh">iPhone 开启小白点</h3>
+        <h3 data-lang="en">Enable AssistiveTouch</h3>
+        <p data-lang="zh">进入 iPhone「设置 → 辅助功能 → 触控 → 辅助触控」开启，确认「执行触摸手势」已打开，跟踪灵敏度调至约 75%。</p>
+        <p data-lang="en">On iPhone, open Settings → Accessibility → Touch → AssistiveTouch (ON), enable Perform Touch Gestures, set Tracking Sensitivity ~75%.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">STEP 02</div>
+        <h3 data-lang="zh">蓝牙配对复合键鼠</h3>
+        <h3 data-lang="en">Pair BLE Mouse + KB</h3>
+        <p data-lang="zh">刷完固件板载灯蓝灯慢闪，在 iPhone 蓝牙中点击 <code>iPhone-BLE-Agent</code> 配对。绿灯常亮即鼠标与物理键盘双通道就绪。</p>
+        <p data-lang="en">When the LED blinks blue, pair <code>iPhone-BLE-Agent</code> in iPhone Bluetooth settings. Solid green means both Mouse & Keyboard HID are ready.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">STEP 03</div>
+        <h3 data-lang="zh">启动 AI 视觉操控端</h3>
+        <h3 data-lang="en">Run the Vision Agent</h3>
+        <p data-lang="zh">克隆 GitHub 仓库，在 <code>.env</code> 填入任意 OpenAI 兼容视觉模型 Key，即可用自然语言指挥真机操控任意 App。</p>
+        <p data-lang="en">Clone the repo, add any OpenAI-compatible VLM API key in <code>.env</code>, and control your real iPhone with natural language.</p>
+      </div>
+    </section>
+
+    <section class="hw-box">
+      <h3 data-lang="zh">硬件兼容与避坑说明</h3>
+      <h3 data-lang="en">Hardware Compatibility</h3>
+      <ul data-lang="zh">
+        <li><strong>推荐主板</strong>：ESP32-S3-N16R8（16MB Flash + 8MB OPI PSRAM，双 Type-C 口，约 ¥28–35）。</li>
+        <li><strong>实体防呆键</strong>：刷完后短按板子上的 <code>BOOT</code> 键可直接向 iPhone 发送一次自然微弧上滑，不连电脑也能秒测蓝牙是否通。</li>
+        <li><strong>RGB 状态灯</strong>：蓝灯慢闪＝等待配对 ｜ 绿灯常亮＝已加密连接 ｜ 紫光闪烁＝正在执行物理动作。</li>
+      </ul>
+      <ul data-lang="en">
+        <li><strong>Board</strong>: ESP32-S3-N16R8 (16MB Flash + 8MB OPI PSRAM, dual USB-C, ~$5).</li>
+        <li><strong>Hardware Self-Test</strong>: Press the onboard <code>BOOT</code> button to send a curved swipe-up gesture right after Bluetooth pairing.</li>
+        <li><strong>Status LED</strong>: Slow blue = advertising | Solid green = paired & ready | Purple pulse = executing HID action.</li>
+      </ul>
+    </section>
+
+    <footer class="compliance">
+      <div>
+        MIT License · Built by <a href="https://github.com/wenhanting" target="_blank" rel="noopener">Hanting Wen</a> (炭圭合体 / CS Fusion) ·
+        <span data-lang="zh">仅限个人合法辅助、UI 测试与技术研究，严禁用于违规批量刷量。</span>
+        <span data-lang="en">For personal assistance, QA testing & research only. Do not use for spam or ToS abuse.</span>
+      </div>
+      <div>
+        <a href="mailto:whanting06@gmail.com">whanting06@gmail.com</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    document.getElementById('toggleLang').addEventListener('click', () => {
+      document.body.classList.toggle('en');
+    });
+  </script>
+</body>
+</html>

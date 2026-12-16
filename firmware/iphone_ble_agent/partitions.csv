@@ -1,0 +1,5 @@
+# Name,   Type, SubType, Offset, Size
+factory,  app,  factory, 0x10000, 0x1f0000
+nvs,      data, nvs,     0x800000, 0x6000
+phy_init, data, phy,     0x806000, 0x1000
+coredump, data, coredump,0xff0000, 0x10000
