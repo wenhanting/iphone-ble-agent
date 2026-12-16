@@ -2,7 +2,7 @@
 
 **用一块 30 元的 ESP32-S3 开发板，给任意视觉大模型装上“物理蓝牙键鼠手”操控真实 iPhone。**
 
-*免越狱 · 零手机外挂 · 苹果原生蓝牙复合键鼠（鼠标 + 物理键盘）· 微弧自然手势 · Set-of-Mark 视觉定位*
+*免越狱 · 零手机外挂 · 标准蓝牙复合键鼠（直连苹果原生辅助触控）· 微弧自然手势 · Set-of-Mark 视觉定位*
 
 [English README](./README.md) · [**⚡ 浏览器 10 秒一键在线刷机**](https://wenhanting.github.io/iphone-ble-agent/)
 
@@ -91,5 +91,5 @@ python agent/phone_agent.py "回主屏打开备忘录，帮我看看最上面两
 
 - GitHub：[@wenhanting](https://github.com/wenhanting)
 - X：[@HantingWen](https://x.com/HantingWen)
-- 视频号：搜索「炭圭AI / 非技术老板的AI翻身」
+- 视频号：搜索「非技术老板的AI翻身路」
 - 商务与开源联系邮箱：[whanting06@gmail.com](mailto:whanting06@gmail.com)

@@ -110,5 +110,5 @@ Built by **Hanting Wen (文瀚霆)** — Founder of **CS Fusion (炭圭合体)**
 
 - GitHub: [@wenhanting](https://github.com/wenhanting)
 - X: [@HantingWen](https://x.com/HantingWen)
-- WeChat Channels (视频号): 搜索「炭圭AI / 非技术老板的AI翻身」
+- WeChat Channels (视频号): `非技术老板的AI翻身路`
 - Email: [whanting06@gmail.com](mailto:whanting06@gmail.com)
