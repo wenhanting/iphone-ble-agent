@@ -4,7 +4,7 @@
 
 *免越狱 · 零手机外挂 · 标准蓝牙复合键鼠（直连苹果原生辅助触控）· 微弧自然手势 · Set-of-Mark 视觉定位*
 
-[English README](./README.md) · [**⚡ 浏览器 10 秒一键在线刷机**](https://wenhanting.github.io/iphone-ble-agent/)
+[English README](./README.md) · [**⚡ 浏览器 10 秒一键在线刷机**](https://wenhanting.github.io/iphone-ble-agent/) · [**🤖 甩给 AI 自动装机指南 (AGENTS.md)**](./AGENTS.md)
 
 ---
 
@@ -45,35 +45,51 @@ flowchart LR
 
 ## 3 分钟快速上手
 
-### 第一步：浏览器 10 秒一键刷入固件
-1. 将 ESP32-S3 的 `COM`/`TTL` 口插上电脑；
-2. 用 **Chrome 或 Edge** 打开在线刷机台：[**https://wenhanting.github.io/iphone-ble-agent/**](https://wenhanting.github.io/iphone-ble-agent/)；
-3. 点击 **「连接串口并一键刷入 v2.0 固件」**，选对应串口等待 10 秒完成；
-4. 刷完后板载 RGB 灯会**蓝灯慢闪**（等待配对）。
+> **直接交给你的 AI Agent 自动搞定（推荐）**：  
+> 把 ESP32-S3 插上电脑，直接把仓库链接发给 Claude Code / Codex / Cursor / OpenClaw，说一句：  
+> *「拉取 `https://github.com/wenhanting/iphone-ble-agent`，按 `AGENTS.md` 自动装环境、刷入我的 ESP32-S3 固件，并一步步带我配对蓝牙和开投屏小窗。」*
+
+### 第一步：10 秒刷入固件（网页点一下 或 AI 命令行一键刷）
+- **方式 A（网页点一下）**：把板子的 `COM`/`TTL` 口插上电脑，用 Chrome / Edge 打开 [**https://wenhanting.github.io/iphone-ble-agent/**](https://wenhanting.github.io/iphone-ble-agent/)，点「连接串口并一键刷入 v2.0 固件」；
+- **方式 B（命令行 / AI Agent 一条命令自动刷）**：
+  ```bash
+  git clone https://github.com/wenhanting/iphone-ble-agent.git && cd iphone-ble-agent
+  python3 -m venv .venv && source .venv/bin/activate
+  pip install -r requirements.txt
+  python agent/flash.py
+  ```
+- 刷完后板载 RGB 灯会**蓝灯慢闪**，命令行会自动握手确认 `fw=2`。
 
 ### 第二步：iPhone 蓝牙配对与一键验机
 1. iPhone 打开「设置 → 辅助功能 → 触控 → **辅助触控**」，确认「执行触摸手势」已打开，「跟踪灵敏度」调至约 **75%**；
 2. iPhone 打开「设置 → 蓝牙」点击 **`iPhone-BLE-Agent`** 配对，板载灯变**绿灯常亮**；
 3. **实体键防呆测试**：直接短按板子上的 `BOOT` 键，手机屏幕会立刻执行一次自然微弧上滑。
 
-### 第三步：运行电脑端通用 AI 操控引擎
+### 第三步：打开投屏小窗并启动 AI 操控（macOS）
 ```bash
-git clone https://github.com/wenhanting/iphone-ble-agent.git
-cd iphone-ble-agent
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-
-# 1) 验证串口与蓝牙双通道
+# 1) 验证串口与蓝牙键鼠双通道
 python agent/remote_cli.py status
 python agent/remote_cli.py swipe up
 
-# 2) 配置你自己的视觉大模型 API Key（兼容 OpenAI / DeepSeek / 通义 / 豆包等）
+# 2) 一键开启投屏小窗（三种方式任选，默认 SCREEN_SOURCE=window:auto 自动识别）
+python agent/screen_window.py --mode quicktime                # USB 有线零安装（推荐，最稳还能顺便充电）
+# python agent/screen_window.py --mode airplay --build-uxplay # 开源无线 AirPlay 投屏小窗（基于 UxPlay，任意 iPhone 无线投屏）
+# python agent/screen_window.py --mode mirroring              # macOS 15+ 系统自带「iPhone 镜像」
+python agent/screen.py --check
+
+# 3) 配置你自己的视觉大模型 API Key（兼容 OpenAI / DeepSeek / 通义 / 豆包等）并运行
 cp .env.example .env
 # 编辑 .env 填入 OPENAI_API_KEY / OPENAI_BASE_URL / VLM_MODEL
-
-# 3) Mac 连接手机画面（USB 插线打开 QuickTime -> 新建影片录制 -> 选你的 iPhone）
 python agent/phone_agent.py "回主屏打开备忘录，帮我看看最上面两条笔记标题是什么"
 ```
+
+### 平台支持边界（如实说明）
+
+| 功能模块 | macOS | Windows / Linux |
+|---|---|---|
+| 浏览器一键刷机 & 命令行 `agent/flash.py` | ✅ 完整支持 | ✅ 完整支持 |
+| 蓝牙键鼠物理操控（`remote_cli.py` / `hw.py`） | ✅ 完整支持 | ✅ 完整支持 |
+| 投屏小窗截屏（`screen_window.py` / `screen.py`）与本地 OCR（`ocr.py`） | ✅ 完整支持 | 🚧 当前仅支持 macOS（支持自接 `--screen-sock` 画面流，欢迎提交 Windows 适配 PR） |
 
 ---
 

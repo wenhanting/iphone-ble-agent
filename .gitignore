@@ -1,5 +1,6 @@
 .env
 .venv/
+.uxplay/
 __pycache__/
 *.pyc
 runs/

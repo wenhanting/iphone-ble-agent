@@ -4,7 +4,7 @@
 
 *No jailbreak. No companion app. No mobile hacking. Pure native iOS Bluetooth HID + natural curved motion + Set-of-Mark visual grounding.*
 
-[中文完整指南 (README_CN.md)](./README_CN.md) · [**⚡ 10-Second Web Flasher (Browser One-Click)**](https://wenhanting.github.io/iphone-ble-agent/)
+[中文完整指南 (README_CN.md)](./README_CN.md) · [**⚡ 10-Second Web Flasher**](https://wenhanting.github.io/iphone-ble-agent/) · [**🤖 AI Agent Auto-Setup (AGENTS.md)**](./AGENTS.md)
 
 ---
 
@@ -45,11 +45,20 @@ flowchart LR
 
 ## Quick Start (3 Minutes)
 
-### 1. Flash Firmware in Your Browser (10 Seconds)
-1. Plug your ESP32-S3 `COM`/`TTL` port into your computer.
-2. Open [**https://wenhanting.github.io/iphone-ble-agent/**](https://wenhanting.github.io/iphone-ble-agent/) in Chrome or Edge.
-3. Click **Connect & Flash v2.0 Firmware**.
-4. Wait for the onboard LED to blink blue slowly.
+> **Using Claude Code / Codex / Cursor / OpenClaw?**  
+> Plug your ESP32-S3 board in and hand this repo link straight to your AI Agent:  
+> *"Clone `https://github.com/wenhanting/iphone-ble-agent`, read `AGENTS.md`, flash my ESP32-S3 board, and walk me through pairing and screen setup."*
+
+### 1. Flash Firmware (10 Seconds — Browser or CLI)
+- **Option A — Browser One-Click**: Plug your ESP32-S3 `COM`/`TTL` port into your computer, open [**https://wenhanting.github.io/iphone-ble-agent/**](https://wenhanting.github.io/iphone-ble-agent/) in Chrome/Edge, and click **Connect & Flash v2.0 Firmware**.
+- **Option B — CLI / AI Agent One-Command**:
+  ```bash
+  git clone https://github.com/wenhanting/iphone-ble-agent.git && cd iphone-ble-agent
+  python3 -m venv .venv && source .venv/bin/activate
+  pip install -r requirements.txt
+  python agent/flash.py
+  ```
+- Wait for the onboard LED to blink blue slowly (`fw=2` verified automatically).
 
 *(Prefer building from source? Open `firmware/iphone_ble_agent/` in Arduino IDE / `arduino-cli` with `esp32` core + `NimBLE-Arduino`.)*
 
@@ -58,24 +67,31 @@ flowchart LR
 2. On iPhone: **Settings → Bluetooth → `iPhone-BLE-Agent` → Pair**.
 3. Onboard LED turns solid green. Press the board's physical `BOOT` button to verify a swipe-up gesture immediately.
 
-### 3. Run the Python Agent
+### 3. Open iPhone Screen Mirror Window & Run the Agent (macOS)
 ```bash
-git clone https://github.com/wenhanting/iphone-ble-agent.git
-cd iphone-ble-agent
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-
-# 1) Verify hardware link
+# 1) Verify hardware link (mouse + keyboard)
 python agent/remote_cli.py status
 python agent/remote_cli.py swipe up
 
-# 2) Configure any OpenAI-compatible Vision LLM
+# 2) Open a screen mirror window (pick one; SCREEN_SOURCE=window:auto detects all 3)
+python agent/screen_window.py --mode quicktime               # USB, zero install (recommended)
+# python agent/screen_window.py --mode airplay --build-uxplay # Wireless open-source AirPlay window (UxPlay)
+# python agent/screen_window.py --mode mirroring              # Native macOS 15+ iPhone Mirroring
+python agent/screen.py --check
+
+# 3) Configure any OpenAI-compatible Vision LLM and run
 cp .env.example .env
 # Edit .env with your OPENAI_API_KEY, OPENAI_BASE_URL, VLM_MODEL
-
-# 3) Connect iPhone screen (macOS QuickTime -> New Movie Recording -> select iPhone)
 python agent/phone_agent.py "Go to Home screen, open Notes, and tell me the top 2 note titles."
 ```
+
+### Platform Support Matrix
+
+| Capability | macOS | Windows / Linux |
+|---|---|---|
+| Browser Web Flasher & CLI `agent/flash.py` | ✅ Full | ✅ Full |
+| BLE Mouse + Keyboard Serial Control (`remote_cli.py` / `hw.py`) | ✅ Full | ✅ Full |
+| Screen Window Capture (`screen_window.py` / `screen.py`) & Local Vision OCR (`ocr.py`) | ✅ Full | 🚧 macOS only for now (custom `--screen-sock` supported; Windows PRs welcome) |
 
 ---
 

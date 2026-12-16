@@ -23,6 +23,14 @@ import numpy as np
 
 from hw import BLEPhoneBoard, HardwareError
 
+AUTO_WINDOW_KEYWORDS = (
+    "UxPlay",
+    "iPhone-BLE-Screen",
+    "iPhone Mirroring",
+    "iPhone 镜像",
+    "QuickTime Player",
+)
+
 
 @dataclass
 class Frame:
@@ -106,9 +114,23 @@ def capture_from_socket(sock_path: str, timeout: float = 2.5, board: BLEPhoneBoa
 def capture_from_macos_window(window_keyword: str) -> Frame:
     if platform.system() != "Darwin":
         raise HardwareError("窗口截屏模式目前仅支持 macOS；其他系统请通过 --screen-sock 接入画面流。")
-    wid = _find_macos_window_id(window_keyword)
-    if wid is None:
-        raise HardwareError(f"未找到包含「{window_keyword}」的可见窗口（可先打开 QuickTime 影片录制或投屏小窗）。")
+    wid = None
+    matched_kw = window_keyword
+    if window_keyword.strip().lower() == "auto":
+        for kw in AUTO_WINDOW_KEYWORDS:
+            wid = _find_macos_window_id(kw)
+            if wid is not None:
+                matched_kw = kw
+                break
+        if wid is None:
+            raise HardwareError(
+                "未自动检测到任何投屏窗口（已查找 UxPlay / iPhone Mirroring / QuickTime Player）。"
+                "请先运行 python agent/screen_window.py --mode quicktime（或 --mode airplay）打开投屏小窗。"
+            )
+    else:
+        wid = _find_macos_window_id(window_keyword)
+        if wid is None:
+            raise HardwareError(f"未找到包含「{window_keyword}」的可见窗口（可先打开 QuickTime 影片录制或投屏小窗）。")
     with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as f:
         tmp = Path(f.name)
     try:
@@ -116,7 +138,7 @@ def capture_from_macos_window(window_keyword: str) -> Frame:
         jpeg = tmp.read_bytes()
         img = cv.imdecode(np.frombuffer(jpeg, dtype=np.uint8), cv.IMREAD_COLOR)
         if img is None:
-            raise HardwareError("窗口截屏解码失败。")
+            raise HardwareError(f"窗口截屏解码失败（{matched_kw}）。")
         return Frame(seq=int(time.time() * 1000), jpeg=jpeg, img=img, ts=time.monotonic())
     finally:
         tmp.unlink(missing_ok=True)
@@ -128,11 +150,12 @@ def grab_screen(
 ) -> Frame:
     """
     Resolve screen source from argument or SCREEN_SOURCE env:
-      - `sock:/path/to/frame.sock`
+      - `window:auto`             (default on macOS: UxPlay -> iPhone Mirroring -> QuickTime Player)
       - `window:QuickTime Player` (or `window:UxPlay`)
+      - `sock:/path/to/frame.sock`
       - `file:/path/to/test.jpg`
     """
-    spec = source or os.getenv("SCREEN_SOURCE", "window:QuickTime Player")
+    spec = source or os.getenv("SCREEN_SOURCE", "window:auto")
     if spec.startswith("sock:"):
         return capture_from_socket(spec[5:], board=board)
     if spec.startswith("window:"):
@@ -142,4 +165,26 @@ def grab_screen(
         jpeg = p.read_bytes()
         img = cv.imdecode(np.frombuffer(jpeg, dtype=np.uint8), cv.IMREAD_COLOR)
         return Frame(seq=1, jpeg=jpeg, img=img, ts=time.monotonic())
-    raise HardwareError(f"未知 SCREEN_SOURCE 格式: {spec}（支持 sock: / window: / file:）")
+    raise HardwareError(f"未知 SCREEN_SOURCE 格式: {spec}（支持 window:auto / window:<名称> / sock: / file:）")
+
+
+if __name__ == "__main__":
+    import argparse
+    import json
+
+    ap = argparse.ArgumentParser(description="Verify iPhone screen capture source")
+    ap.add_argument("--source", default=None, help="Explicit SCREEN_SOURCE (default: window:auto)")
+    ap.add_argument("--save", default=None, help="Optional path to save the captured JPEG frame")
+    ap.add_argument("--check", action="store_true", help="Grab one frame and print dimensions as JSON")
+    args = ap.parse_args()
+
+    frame = grab_screen(args.source)
+    if args.save:
+        Path(args.save).write_bytes(frame.jpeg)
+    print(json.dumps({
+        "ok": True,
+        "width": frame.width,
+        "height": frame.height,
+        "bytes": len(frame.jpeg),
+        "saved": args.save or "",
+    }, ensure_ascii=False))
