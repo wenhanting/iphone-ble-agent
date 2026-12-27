@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/hero-banner.png" alt="iPhone-BLE-Agent — 30 元让 AI 操控真 iPhone" width="100%">
+  <img src="docs/assets/hero-banner.jpg" alt="iPhone-BLE-Agent — 30 元让 AI 操控真 iPhone" width="100%">
 </p>
 
 # iPhone-BLE-Agent（中文指南）

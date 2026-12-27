@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/hero-banner.png" alt="iPhone-BLE-Agent — Turn a $5 ESP32-S3 into AI's Hand" width="100%">
+  <img src="docs/assets/hero-banner.jpg" alt="iPhone-BLE-Agent — Turn a $5 ESP32-S3 into AI's Hand" width="100%">
 </p>
 
 # iPhone-BLE-Agent
