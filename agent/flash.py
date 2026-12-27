@@ -108,9 +108,10 @@ def build_esptool_cmd(port: str, baud: int, parts: list[tuple[int, Path]]) -> li
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="One-command ESP32-S3 v2.0 firmware flasher")
+    ap = argparse.ArgumentParser(description="One-command ESP32-S3 v2.1 firmware flasher (OTG + COM/TTL dual port)")
     ap.add_argument("--port", default=None, help="Explicit serial port (auto-detected if omitted)")
     ap.add_argument("--baud", type=int, default=460800, help="Flash baud rate (default: 460800)")
+    ap.add_argument("--ble-name", default=None, help="Optional custom BLE name (3-24 chars [A-Za-z0-9_-]) for multi-phone setups")
     ap.add_argument("--list-ports", action="store_true", help="List detected serial ports as JSON and exit")
     ap.add_argument("--dry-run", action="store_true", help="Verify firmware files and print flash command without flashing")
     ap.add_argument("--no-verify", action="store_true", help="Skip post-flash serial STATUS handshake")
@@ -148,7 +149,7 @@ def main() -> int:
     except HardwareError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         print(
-            "TIP: 请用支持数据传输的 Type-C 线插到开发板标有 COM / TTL 的口；"
+            "TIP: v2.1 起支持用支持数据传输的 Type-C 线插开发板的 COM / TTL 或 OTG 任意一口；"
             "若 Mac 用双头 Type-C 线识别不到串口，请换 USB-A 转 C 数据线 + 转接头/扩展坞。",
             file=sys.stderr,
         )
@@ -164,7 +165,7 @@ def main() -> int:
         print(
             "\nERROR: 烧录失败。常见原因：\n"
             "  1) 串口被其他终端/脚本占用；\n"
-            "  2) 数据线插错了口（请插标 COM / TTL 的口，不要插 OTG 口）；\n"
+            "  2) 数据线不支持数据传输（仅充电线）；\n"
             "  3) 若仍无法握手，请按住板子 BOOT 键同时短按一下 RST 键进入下载模式后重试。",
             file=sys.stderr,
         )
@@ -179,11 +180,14 @@ def main() -> int:
     try:
         with BLEPhoneBoard(port_path=port) as board:
             st = board.status()
+            if args.ble_name:
+                print("NAME:", board.set_ble_name(args.ble_name))
         print("OK: 固件已成功烧录并握手通过:", json.dumps(st, ensure_ascii=False))
+        target_name = args.ble_name or st.get("name", "iPhone-BLE-Agent")
         print(
             "下一步（需用户在 iPhone 上手动完成 2 步）：\n"
             "  1) 设置 -> 辅助功能 -> 触控 -> 辅助触控（小白点）开启，确认「执行触摸手势」已打开，跟踪灵敏度约 75%；\n"
-            "  2) 设置 -> 蓝牙 -> 配对「iPhone-BLE-Agent」（板载灯由蓝灯慢闪变为绿灯常亮即就绪）。"
+            f"  2) 设置 -> 蓝牙 -> 配对「{target_name}」（如刚改名请先按一下板子 RST 键重启生效；蓝灯慢闪变绿灯常亮即就绪）。"
         )
         return 0
     except Exception as exc:

@@ -7,7 +7,30 @@
 #include "motion.h"
 
 namespace {
-constexpr char NAME[]="iPhone-BLE-Agent";
+constexpr char DEFAULT_NAME[]="iPhone-BLE-Agent";
+char deviceName[25]="iPhone-BLE-Agent";
+Stream* activePort=&Serial;
+inline Stream& replyPort() { return activePort ? *activePort : static_cast<Stream&>(Serial); }
+template <typename... Args>
+void broadcastPrintf(const char* fmt, Args... args) {
+    Serial.printf(fmt, args...);
+    Serial0.printf(fmt, args...);
+}
+void broadcastPrintln(const char* s) {
+    Serial.println(s);
+    Serial0.println(s);
+}
+bool validBleName(const char* s) {
+    if (!s) return false;
+    size_t len=strlen(s);
+    if (len<3 || len>24) return false;
+    for (size_t i=0; i<len; ++i) {
+        char c=s[i];
+        bool ok=(c>='a' && c<='z') || (c>='A' && c<='Z') || (c>='0' && c<='9') || c=='-' || c=='_';
+        if (!ok) return false;
+    }
+    return true;
+}
 constexpr int BUTTON=0;
 constexpr uint16_t NONE=BLE_HS_CONN_HANDLE_NONE;
 constexpr uint32_t ENC=1u<<16, SUB_MOUSE=1u<<17, SUB_KB=1u<<18;
@@ -175,7 +198,7 @@ uint8_t comboReportMap[]={
 };
 
 bool startHid() {
-    if (!NimBLEDevice::init(NAME)) return false;
+    if (!NimBLEDevice::init(deviceName)) return false;
     NimBLEDevice::setSecurityIOCap(BLE_HS_IO_NO_INPUT_OUTPUT);
     NimBLEDevice::setSecurityAuth(true,false,true);
     NimBLEDevice::setSecurityInitKey(BLE_SM_PAIR_KEY_DIST_ENC | BLE_SM_PAIR_KEY_DIST_ID);
@@ -186,7 +209,7 @@ bool startHid() {
     server->advertiseOnDisconnect(true);
     static NimBLEHIDDevice hid(server);
     hid.setManufacturer("CS Fusion");
-    // PnP version 0x0200 区别于 v1 (0x0100)
+    // Keep PnP version 0x0200 identical to v2.0 so existing paired iPhones upgrade seamlessly without unpairing
     hid.setPnp(2,USB_VID,USB_PID,0x0200);
     hid.setHidInfo(0,2);
     hid.setReportMap(comboReportMap,sizeof comboReportMap);
@@ -206,9 +229,12 @@ bool startHid() {
     kbInput->setValue(emptyKb,sizeof emptyKb);
     hid.setBatteryLevel(100);
     adv=NimBLEDevice::getAdvertising();
-    // 0x03C0 = Generic HID (复合键鼠标准外观)
-    if (!adv || !adv->addServiceUUID(hid.getHidService()->getUUID()) ||
-        !adv->setAppearance(0x03C0) || !adv->setName(NAME)) return false;
+    if (!adv) return false;
+    // Enable Scan Response so names up to 24 chars never overflow the 31-byte legacy adv packet
+    adv->enableScanResponse(true);
+    // 0x03C0 = Generic HID (composite mouse + keyboard)
+    if (!adv->addServiceUUID(hid.getHidService()->getUUID()) ||
+        !adv->setAppearance(0x03C0) || !adv->setName(deviceName)) return false;
     adv->setMinInterval(32);
     adv->setMaxInterval(48);
     return server->start();
@@ -288,13 +314,16 @@ int armedToken=0;
 
 void relay(int token,int direction,bool fromBoot) {
     pulse();
-    Serial.printf("%s MIRROR %d %d %s %lu\n",fromBoot?"EVENT":"OK",token,
-        direction==1?-180:180,fromBoot?"BOOT":"SERIAL",(unsigned long)++relayCount);
+    if (fromBoot) {
+        broadcastPrintf("EVENT MIRROR %d %d BOOT %lu\n",token,direction==1?-180:180,(unsigned long)++relayCount);
+    } else {
+        replyPort().printf("OK MIRROR %d %d SERIAL %lu\n",token,direction==1?-180:180,(unsigned long)++relayCount);
+    }
 }
 void expireArm() {
     if (armedToken && (uint32_t(millis()-armedAt)>=45000 || linkState.load()!=armedSession)) {
         armedToken=0;
-        Serial.println("EVENT DISARM");
+        broadcastPrintln("EVENT DISARM");
     }
 }
 
@@ -316,10 +345,10 @@ constexpr Command commands[]={
 
 void status() {
     auto s=linkState.load();
-    Serial.printf("OK STATUS name=%s fw=2 connected=%d ready=%d encrypted=%d subscribed=%d kb_sub=%d advertising=%d hid=%d "
+    replyPort().printf("OK STATUS name=%s fw=2 fw_ver=2.1.0 connected=%d ready=%d encrypted=%d subscribed=%d kb_sub=%d advertising=%d hid=%d "
                   "cal=%d,%d,%d,%d,%d led=%d flash=%u psram=%u uptime_ms=%lu reports=%lu actions=%lu boot=%lu reason=%d "
                   "epoch=%lu suspended=%d mode=%d controls=%lu interval_1250us=%d latency=%d tx=%lu txerr=%lu relay=%lu armed=%d drag_v=2 anchored=%lu\n",
-                  NAME,connected(s),mouseReady(s),bool(s&ENC),bool(s&SUB_MOUSE),bool(s&SUB_KB),
+                  deviceName,connected(s),mouseReady(s),bool(s&ENC),bool(s&SUB_MOUSE),bool(s&SUB_KB),
                   adv && adv->isAdvertising(),hidConfigured,
                   cal.w,cal.h,cal.sx,cal.sy,cal.step,led,unsigned(ESP.getFlashChipSize()),unsigned(ESP.getPsramSize()),
                   millis(),(unsigned long)numReports,(unsigned long)successful,(unsigned long)bootActions,disconnectReason.load(),
@@ -396,21 +425,34 @@ const char* perform(Op op,const int* a,uint32_t session) {
 void executeType(const char* text) {
     anchor.clear();
     uint32_t session = linkState.load();
-    if (!connected(session)) { Serial.println("ERR NOT_CONNECTED"); return; }
-    if (!kbReady(session)) { Serial.println("ERR KB_NOT_READY"); return; }
+    if (!connected(session)) { replyPort().println("ERR NOT_CONNECTED"); return; }
+    if (!kbReady(session)) { replyPort().println("ERR KB_NOT_READY"); return; }
     Bluetooth io{session};
     pulse();
     for (const char* p = text; *p; ++p) {
         uint8_t mod=0, code=0;
         if (!asciiToHid(*p, mod, code)) continue;
         if (!io.pressKey(mod, code) || linkState.load()!=session) {
-            Serial.println("ERR HID_INTERRUPTED");
+            replyPort().println("ERR HID_INTERRUPTED");
             return;
         }
         io.waitMs(25 + int(esp_random() % 55));
     }
     ++successful;
-    Serial.println("OK TYPE");
+    replyPort().println("OK TYPE");
+}
+
+void executeName(char* ctx) {
+    anchor.clear();
+    char* nextName=strtok_r(nullptr," \t",&ctx);
+    if (!nextName) {
+        replyPort().printf("OK NAME %s\n", deviceName);
+        return;
+    }
+    if (strtok_r(nullptr," \t",&ctx)) { replyPort().println("ERR ARGS"); return; }
+    if (!validBleName(nextName)) { replyPort().println("ERR NAME"); return; }
+    if (!haveStore || !settings.putString("ble_name", nextName)) { replyPort().println("ERR STORE"); return; }
+    replyPort().printf("OK NAME %s REBOOT_TO_APPLY\n", nextName);
 }
 
 void execute(char* line) {
@@ -422,76 +464,88 @@ void execute(char* line) {
     char* ctx=nullptr;
     char* word=strtok_r(line," \t",&ctx);
     if (!word) return;
+    if (!strcasecmp(word, "NAME")) {
+        executeName(ctx);
+        return;
+    }
     const Command* cmd=nullptr;
     for (const auto& c:commands) if (!strcasecmp(c.name,word)) { cmd=&c; break; }
-    if (!cmd) { anchor.clear(); Serial.println("ERR UNKNOWN"); return; }
+    if (!cmd) { anchor.clear(); replyPort().println("ERR UNKNOWN"); return; }
     if (cmd->op!=STATUS && cmd->op!=DRAG && cmd->op!=NDRAG) anchor.clear();
     int a[6]={};
     for (int i=0; i<cmd->count; ++i) {
         char* part=strtok_r(nullptr," \t",&ctx);
-        if (!part) { anchor.clear(); Serial.println("ERR ARGS"); return; }
+        if (!part) { anchor.clear(); replyPort().println("ERR ARGS"); return; }
         errno=0;
         char* end=nullptr;
         long n=strtol(part,&end,10);
         const bool counter=(cmd->op==DRAG && i>=3) || (cmd->op==NDRAG && i>=4);
         if (errno || *end || end==part ||
             (counter ? (n<0 || n>2147483647L) : (n < -10000 || n > 10000))) {
-            anchor.clear(); Serial.println("ERR NUMBER"); return;
+            anchor.clear(); replyPort().println("ERR NUMBER"); return;
         }
         a[i]=int(n);
     }
-    if (strtok_r(nullptr," \t",&ctx)) { anchor.clear(); Serial.println("ERR ARGS"); return; }
+    if (strtok_r(nullptr," \t",&ctx)) { anchor.clear(); replyPort().println("ERR ARGS"); return; }
     if (armedToken && cmd->op!=DISARM && cmd->op!=STATUS && cmd->op!=PING) {
-        anchor.clear(); Serial.println("ERR ARMED"); return;
+        anchor.clear(); replyPort().println("ERR ARMED"); return;
     }
     switch (cmd->op) {
         case DISARM: armedToken=0; break;
         case MIRROR:
-            if (a[0]<1 || a[0]>9999 || abs(a[1])>1) { Serial.println("ERR RANGE"); return; }
+            if (a[0]<1 || a[0]>9999 || abs(a[1])>1) { replyPort().println("ERR RANGE"); return; }
             armedSession=linkState.load();
-            if (!mouseReady(armedSession)) { Serial.println("ERR NOT_READY"); return; }
+            if (!mouseReady(armedSession)) { replyPort().println("ERR NOT_READY"); return; }
             if (!a[1]) {
                 armedToken=a[0]; armedAt=millis();
-                Serial.printf("OK MIRROR %d ARMED\n",armedToken);
+                replyPort().printf("OK MIRROR %d ARMED\n",armedToken);
             } else relay(a[0],a[1],false);
             return;
-        case PING: pulse(); Serial.println("OK PONG"); return;
+        case PING: pulse(); replyPort().println("OK PONG"); return;
         case STATUS: status(); return;
         case CAL: {
             Calibration next{a[0],a[1],a[2],a[3],a[4]};
-            if (!next.valid()) { Serial.println("ERR RANGE"); return; }
+            if (!next.valid()) { replyPort().println("ERR RANGE"); return; }
             if (!haveStore || settings.putBytes("cal1",&next,sizeof next)!=sizeof next) {
-                Serial.println("ERR STORE"); return;
+                replyPort().println("ERR STORE"); return;
             }
             cal=next; break;
         }
         case LED:
-            if (a[0]!=38 && a[0]!=48) { Serial.println("ERR RANGE"); return; }
-            if (!haveStore || !settings.putUChar("led",a[0])) { Serial.println("ERR STORE"); return; }
+            if (a[0]!=38 && a[0]!=48) { replyPort().println("ERR RANGE"); return; }
+            if (!haveStore || !settings.putUChar("led",a[0])) { replyPort().println("ERR STORE"); return; }
             rgbLedWrite(led,0,0,0); led=a[0]; shown=-1; pulse(); break;
         default:
             if (const char* err=perform(cmd->op,a,linkState.load())) {
-                Serial.printf("ERR %s\n",err); return;
+                replyPort().printf("ERR %s\n",err); return;
             }
     }
-    Serial.printf("OK %s\n",cmd->name);
+    replyPort().printf("OK %s\n",cmd->name);
 }
 
-void readSerial() {
-    static char line[192];
-    static size_t used=0;
-    static bool invalid=false;
-    while (Serial.available()>0) {
-        int b=Serial.read();
+struct SerialLineBuf {
+    char line[192];
+    size_t used=0;
+    bool invalid=false;
+};
+void readOnePort(Stream& port, SerialLineBuf& s) {
+    while (port.available()>0) {
+        int b=port.read();
         if (b=='\n' || b=='\r') {
-            if (invalid) { anchor.clear(); Serial.println("ERR LINE"); }
-            else if (used) { line[used]=0; execute(line); }
-            used=0; invalid=false;
+            activePort=&port;
+            if (s.invalid) { anchor.clear(); replyPort().println("ERR LINE"); }
+            else if (s.used) { s.line[s.used]=0; execute(s.line); }
+            s.used=0; s.invalid=false;
             break;
         }
-        if (used==sizeof(line)-1 || (b<32 && b!='\t') || b>126) invalid=true;
-        if (!invalid) line[used++]=char(b);
+        if (s.used==sizeof(s.line)-1 || (b<32 && b!='\t') || b>126) s.invalid=true;
+        if (!s.invalid) s.line[s.used++]=char(b);
     }
+}
+void readSerial() {
+    static SerialLineBuf usbBuf, uartBuf;
+    readOnePort(Serial, usbBuf);
+    readOnePort(Serial0, uartBuf);
 }
 
 void pollButton() {
@@ -517,12 +571,13 @@ void pollButton() {
     int args[6]={};
     const char* err=perform(SWIPE_UP,args,session);
     if (!err) ++bootActions;
-    Serial.printf("EVENT BOOT SWIPE_UP %s\n",err?err:"OK");
+    broadcastPrintf("EVENT BOOT SWIPE_UP %s\n",err?err:"OK");
 }
 } // namespace
 
 void setup() {
     Serial.begin(115200);
+    Serial0.begin(115200);
     pinMode(BUTTON,INPUT_PULLUP);
     haveStore=settings.begin("ble-agent",false);
     if (haveStore) {
@@ -531,11 +586,16 @@ void setup() {
             settings.getBytes("cal1",&saved,sizeof saved)==sizeof saved && saved.valid()) cal=saved;
         uint8_t pin=settings.getUChar("led",48);
         if (pin==38 || pin==48) led=pin;
+        String savedName=settings.getString("ble_name", DEFAULT_NAME);
+        if (validBleName(savedName.c_str())) {
+            strncpy(deviceName, savedName.c_str(), sizeof(deviceName)-1);
+            deviceName[sizeof(deviceName)-1]=0;
+        }
     }
     refreshLight();
     hidConfigured=startHid();
     if (hidConfigured) adv->start();
-    Serial.printf("EVENT START %s fw=2 hid=%d store=%d\n",NAME,hidConfigured,haveStore);
+    broadcastPrintf("EVENT START %s fw=2 fw_ver=2.1.0 hid=%d store=%d\n",deviceName,hidConfigured,haveStore);
 }
 
 void loop() {

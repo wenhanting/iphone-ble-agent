@@ -108,7 +108,7 @@ public:
             if (!io.report(0, x - lastX, y - lastY)) return false;
             lastX = x;
             lastY = y;
-            io.waitMs(16);
+            io.waitMs(randRange(14, 19));
         }
         return true;
     }

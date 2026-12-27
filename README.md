@@ -12,24 +12,41 @@
 
 iOS intentionally locks down software-level touch injection for third-party automation tools. Instead of jailbreaking or using fragile workarounds, **iPhone-BLE-Agent** operates strictly through Apple's officially supported **Bluetooth Pointer (AssistiveTouch) + Bluetooth Hardware Keyboard** stack:
 
-```mermaid
-flowchart LR
-    VLM["Any Vision LLM<br/>(GPT / Claude / Qwen / DeepSeek)"] -->|JSON Action| Agent["Python Host Agent<br/>Set-of-Mark Grid + Local OCR"]
-    Phone["Real iPhone<br/>(Unjailbroken)"] -->|QuickTime USB / AirPlay| Agent
-    Agent -->|UART 115200| ESP["ESP32-S3 ($5)<br/>v2 BLE Mouse + Keyboard HID"]
-    ESP -->|Native Encrypted BLE HID<br/>Minimum-Jerk Curved Motion| Phone
+```text
++-----------------------+    JSON Action    +---------------------------+
+|   Any Vision LLM      | ----------------> |  Python Host Agent        |
+| (GPT/Qwen/DeepSeek..) |                   |  Set-of-Mark + Local OCR  |
++-----------------------+                   +-------------+-------------+
+                                                          | USB Serial (115200)
+                                                          | OTG or COM/TTL
++-----------------------+  USB / AirPlay    +-------------v-------------+
+|   Real iPhone         | ----------------> |  ESP32-S3 (~$5)           |
+|   (No Jailbreak)      | <================ |  v2.1 BLE Mouse + KB HID  |
++-----------------------+  Encrypted BLE    +---------------------------+
+                           Minimum-Jerk Arc
 ```
 
 ### Core Features
 
-- **BLE Composite HID (Mouse + Keyboard)**: Combines a 3-button relative pointer (`Report ID 1`) with a standard 6-key rollover hardware keyboard (`Report ID 2`) in a single ESP32-S3 chip.
+- **Dual-Port Serial (`v2.1.0`)**: Works over **both** the native USB-JTAG (`OTG`) port and the UART bridge (`COM`/`TTL`) port — plug into either port and replies route back automatically.
+- **BLE Composite HID (Mouse + Keyboard) + Multi-Phone Ready**: Combines a 3-button pointer (`Report ID 1`) and 6-key rollover keyboard (`Report ID 2`). Scan Response is enabled so custom Bluetooth names up to 24 characters (`NAME <label>`, persisted in NVS) never overflow the legacy 31-byte advertising packet.
 - **Natural Curved Motion Engine (`motion.h`)**:
   - **Swipes (`NDRAG`)**: Asymmetric Minimum-Jerk velocity profile + quadratic Bézier thumb arc + micro timing jitter.
-  - **Taps (`TAP`)**: Constant-velocity calibrated steps to stay inside iOS's linear pointer regime (avoiding non-linear acceleration jumps) with sub-10px accuracy across the full screen.
-- **1-Second Text Input**: Physical BLE keyboard typing (`TYPE`) plus safe macOS Universal Clipboard paste (`Cmd+V`) that automatically backs up and restores your host clipboard.
-- **Universal Cross-App Vision Agent**: Overlays numbered OCR bounding boxes (Set-of-Mark) + a 100px coordinate ruler grid onto every screenshot so any OpenAI-compatible VLM can operate arbitrary iOS apps without hard-coded coordinates.
+  - **Taps (`TAP` / `goto_logic`)**: Constant-velocity calibrated steps inside iOS's linear pointer regime, plus relative cursor tracking to cut down repetitive top-left `HOME` resets and optional pixel jitter (`jitter_px`).
+- **Multi-Screen Calibration Presets (`agent/hw.py`)**: Ships presets for both modern full-screen iPhones (`modern`, e.g., `646x1400`) and 16:9 models (`classic16x9`, e.g., `788x1400`), plus JSON calibration-file overrides and `--slot` multi-phone guards.
+- **1-Second Text Input**: Physical BLE keyboard typing (`TYPE`) plus safe macOS Universal Clipboard paste (`Cmd+V`) that backs up and restores your host clipboard.
+- **Universal Cross-App Vision Agent**: Overlays numbered OCR bounding boxes (Set-of-Mark) + a 100px coordinate ruler grid onto every screenshot so any OpenAI-compatible VLM can operate arbitrary iOS apps.
 - **Human-in-the-Loop Safety Gate**: Automatically halts before payments, password/OTP fields, account deletion, or public posting/messaging.
-- **10-Second Browser Web Flasher**: Flash pre-compiled v2.0 firmware directly in Chrome/Edge via [Web Serial](https://wenhanting.github.io/iphone-ble-agent/) — zero Arduino/ESP-IDF setup required.
+- **10-Second Browser Web Flasher**: Flash pre-compiled v2.1 firmware directly in Chrome/Edge via [Web Serial](https://wenhanting.github.io/iphone-ble-agent/) — zero Arduino/ESP-IDF setup required.
+
+### What's New in v2.1.0
+- Dual-port serial (`Serial` OTG + `Serial0` COM/TTL) — replies route to whichever port sent the command, boot events broadcast to both.
+- Enabled BLE Scan Response (`adv->enableScanResponse(true)`) fixing silent advertising failures when using names >17 chars (e.g., `iPhone-BLE-Agent-2`).
+- Added NVS-persisted `NAME [label]` command and `flash.py --ble-name <label>` for multi-phone fleets using one shared prebuilt binary.
+- Added `slot` isolation, `expected_name` checking, `classic16x9` (`788x1400`) preset, and relative cursor tracking in `agent/hw.py`.
+- Added `--slot` multi-window support in `agent/screen_window.py` (`-p 0` dynamic port for UxPlay).
+- **Known iOS AirPlay Tip**: On some 16:9 iPhones, full-screen video feeds (e.g., Douyin Home tab) switch AirPlay mirroring into video-only pillarbox mode; switching to the Profile/Messages tab or using USB QuickTime restores full UI mirroring.
+- **Upgrade Tip (`v2.0 → v2.1`)**: If an already-paired iPhone reconnects with `connected=1 encrypted=1 ready=0` after flashing, toggle disconnect/reconnect (or Forget & re-pair) once in iPhone Bluetooth settings to re-subscribe mouse & keyboard HID.
 
 ---
 
@@ -101,7 +118,8 @@ You can drive the ESP32-S3 from any language (Python, Node.js, Go, Rust) via new
 
 | Command | Description |
 |---|---|
-| `PING` / `STATUS` | Health check / full BLE mouse & keyboard telemetry (`fw=2`, `ready`, `kb_sub`) |
+| `NAME [label]` | Read or set persistent BLE advertising name (3–24 chars `[A-Za-z0-9_-]`, reboot to apply) |
+| `PING` / `STATUS` | Health check / full BLE mouse & keyboard telemetry (`fw=2`, `fw_ver=2.1.0`, `ready`, `kb_sub`) |
 | `HOME` | Reset pointer to top-left origin `(0, 0)` |
 | `GOTO <x> <y>` / `TAP <x> <y>` | Move or tap in calibrated logical space (`390x844`) |
 | `MOVE <dx> <dy>` | Relative HID move |

@@ -129,7 +129,7 @@ def launch_airplay(name: str, build_if_missing: bool) -> int:
             print(f"ERROR: 编译 UxPlay 失败: {exc}", file=sys.stderr)
             return 1
 
-    cmd = [str(ux), "-n", name, "-nh", "-as", "0"]
+    cmd = [str(ux), "-n", name, "-nh", "-as", "0", "-p", "0"]
     print(f"==> Starting wireless AirPlay window: {' '.join(cmd)}")
     print(f"请在 iPhone 右上角下滑打开「控制中心 -> 屏幕镜像」，选择「{name}」即可无线投出小窗。")
     print("按 Ctrl+C 退出无线投屏小窗。")
@@ -147,7 +147,8 @@ def main() -> int:
         default="quicktime",
         help="Mirroring mode: quicktime (USB, zero install), mirroring (macOS 15+), airplay (wireless UxPlay)",
     )
-    ap.add_argument("--name", default="iPhone-BLE-Screen", help="AirPlay receiver name for --mode airplay")
+    ap.add_argument("--name", default=None, help="AirPlay receiver name for --mode airplay (defaults to slot-based name)")
+    ap.add_argument("--slot", type=int, default=1, help="Multi-phone slot number (1=iPhone-BLE-Screen, 2=iPhone-BLE-Screen-2)")
     ap.add_argument("--build-uxplay", action="store_true", help="Clone & build open-source UxPlay locally if missing")
     ap.add_argument("--check", action="store_true", help="Check active visible mirror windows and print JSON")
     args = ap.parse_args()
@@ -173,7 +174,8 @@ def main() -> int:
         return launch_quicktime()
     if args.mode == "mirroring":
         return launch_mirroring()
-    return launch_airplay(args.name, args.build_uxplay)
+    effective_name = args.name or ("iPhone-BLE-Screen" if args.slot == 1 else f"iPhone-BLE-Screen-{args.slot}")
+    return launch_airplay(effective_name, args.build_uxplay)
 
 
 if __name__ == "__main__":

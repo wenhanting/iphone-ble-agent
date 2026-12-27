@@ -1,6 +1,6 @@
 {
   "name": "iPhone-BLE-Agent Firmware (ESP32-S3)",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "home_assistant_domain": "",
   "new_install_prompt_erase": false,
   "builds": [

@@ -206,17 +206,17 @@
     <h1 data-lang="en">iPhone-BLE-Agent Web Flasher</h1>
 
     <p class="lead" data-lang="zh">
-      用一块 30 元的 ESP32-S3 开发板，给任意 AI 大模型装上“物理蓝牙键鼠手”操控真实 iPhone。免越狱、零手机插件，浏览器 10 秒一键刷入 v2.0 固件。
+      用一块 30 元的 ESP32-S3 开发板，给任意 AI 大模型装上“物理蓝牙键鼠手”操控真实 iPhone。免越狱、零手机插件，浏览器 10 秒一键刷入 v2.1 固件（<strong>OTG / COM 双口直通</strong>）。
     </p>
     <p class="lead" data-lang="en">
-      Turn a $5 ESP32-S3 board into a native BLE Mouse + Keyboard physical controller for any real iPhone. No jailbreak, no companion app. Flash v2.0 firmware directly in Chrome/Edge in 10 seconds.
+      Turn a $5 ESP32-S3 board into a native BLE Mouse + Keyboard physical controller for any real iPhone. No jailbreak, no companion app. Flash v2.1 firmware (<strong>OTG + COM/TTL dual-port</strong>) in Chrome/Edge in 10 seconds.
     </p>
 
     <div class="badges">
-      <span class="badge">Firmware v2.0.0</span>
-      <span class="badge">ESP32-S3 (N16R8)</span>
+      <span class="badge">Firmware v2.1.0</span>
+      <span class="badge">OTG + COM/TTL Dual-Port</span>
+      <span class="badge">Multi-Phone Ready</span>
       <span class="badge">BLE Mouse + Keyboard HID</span>
-      <span class="badge">Minimum-Jerk Curved Motion</span>
       <span class="badge">MIT License</span>
     </div>
 
@@ -224,16 +224,16 @@
       <h2 data-lang="zh">连接开发板，一键刷入固件</h2>
       <h2 data-lang="en">Connect Your ESP32-S3 & Flash</h2>
       <p data-lang="zh">
-        请使用 <strong>Chrome 或 Edge 桌面浏览器</strong>，用支持数据传输的 Type-C 线插到开发板标有 <code>COM</code> / <code>TTL</code> 的接口后点击下方按钮。
+        请使用 <strong>Chrome 或 Edge 桌面浏览器</strong>，用支持数据传输的 Type-C 线插到开发板的 <code>COM / TTL</code> 或 <code>OTG</code> 任意一口后点击下方按钮。
       </p>
       <p data-lang="en">
-        Use <strong>Chrome or Edge on desktop</strong>. Plug a data-capable USB-C cable into the board's <code>COM</code> / <code>TTL</code> port, then click below.
+        Use <strong>Chrome or Edge on desktop</strong>. Plug a data-capable USB-C cable into either the <code>COM / TTL</code> or <code>OTG</code> port, then click below.
       </p>
 
       <esp-web-install-button manifest="./manifest.json">
         <button slot="activate" class="custom-btn">
-          <span data-lang="zh">⚡ 连接串口并一键刷入 v2.0 固件</span>
-          <span data-lang="en">⚡ Connect & Flash v2.0 Firmware</span>
+          <span data-lang="zh">⚡ 连接串口并一键刷入 v2.1 固件</span>
+          <span data-lang="en">⚡ Connect & Flash v2.1 Firmware</span>
         </button>
         <span slot="unsupported" class="warn-note">
           当前浏览器不支持 Web Serial，请改用桌面版 Chrome 或 Edge 打开本页。/ Please open in desktop Chrome or Edge.
@@ -278,11 +278,13 @@
       <ul data-lang="zh">
         <li><strong>推荐主板</strong>：ESP32-S3-N16R8（16MB Flash + 8MB OPI PSRAM，双 Type-C 口，约 ¥28–35）。</li>
         <li><strong>实体防呆键</strong>：刷完后短按板子上的 <code>BOOT</code> 键可直接向 iPhone 发送一次自然微弧上滑，不连电脑也能秒测蓝牙是否通。</li>
+        <li><strong>v2.1 新特性</strong>：OTG 与 COM/TTL 双口均支持通信；支持 Scan Response 长蓝牙名广播，多手机场景可通过串口 <code>NAME &lt;名称&gt;</code> 自定义独立蓝牙名（重启生效）。</li>
         <li><strong>RGB 状态灯</strong>：蓝灯慢闪＝等待配对 ｜ 绿灯常亮＝已加密连接 ｜ 紫光闪烁＝正在执行物理动作。</li>
       </ul>
       <ul data-lang="en">
         <li><strong>Board</strong>: ESP32-S3-N16R8 (16MB Flash + 8MB OPI PSRAM, dual USB-C, ~$5).</li>
         <li><strong>Hardware Self-Test</strong>: Press the onboard <code>BOOT</code> button to send a curved swipe-up gesture right after Bluetooth pairing.</li>
+        <li><strong>What's New in v2.1</strong>: Dual-port serial (OTG + COM/TTL), BLE Scan Response enabled for custom names up to 24 chars, and NVS-persisted <code>NAME &lt;label&gt;</code> for multi-phone setups.</li>
         <li><strong>Status LED</strong>: Slow blue = advertising | Solid green = paired & ready | Purple pulse = executing HID action.</li>
       </ul>
     </section>

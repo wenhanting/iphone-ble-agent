@@ -12,24 +12,40 @@
 
 iPhone 对第三方触控注入封锁极严。相比越狱或不稳定软件方案，**iPhone-BLE-Agent** 100% 走苹果官方原生支持的 **蓝牙指针（辅助触控）+ 蓝牙物理键盘（BLE HID）** 协议：
 
-```mermaid
-flowchart LR
-    VLM["任意视觉大模型<br/>(GPT / Claude / 通义 / DeepSeek)"] -->|JSON 动作指令| Agent["电脑端控制引擎<br/>Set-of-Mark 标尺网格 + 本地 OCR"]
-    Phone["真实 iPhone<br/>(无需越狱/无插件)"] -->|QuickTime 有线 / 投屏小窗| Agent
-    Agent -->|USB 串口 115200| ESP["ESP32-S3 (约¥30)<br/>v2 复合键鼠固件"]
-    ESP -->|加密蓝牙 HID<br/>微弧非对称变速手势| Phone
+```text
++-----------------------+    JSON 动作指令    +---------------------------+
+|   任意视觉大模型       | ------------------> |   电脑端控制引擎           |
+| (GPT/通义/DeepSeek..) |                     |   Set-of-Mark + 本地 OCR  |
++-----------------------+                     +-------------+-------------+
+                                                            | USB 串口 115200
+                                                            | OTG 或 COM/TTL 双口
++-----------------------+   USB / AirPlay     +-------------v-------------+
+|   真实 iPhone         | ------------------> |   ESP32-S3 (约¥30)        |
+|   (免越狱/零插件)      | <================== |   v2.1 复合键鼠固件        |
++-----------------------+    加密蓝牙 HID      +---------------------------+
+                             微弧变速手势
 ```
 
 ### 核心特性
 
-1. **单芯片蓝牙复合键鼠（Mouse + Keyboard）**：同时暴露鼠标（`Report ID 1`）与标准物理键盘（`Report ID 2`），既能点能划，也能 1 秒物理输入文字与快捷键。
-2. **自然微弧运动引擎（`motion.h`）**：
+1. **OTG + COM/TTL 双口直通（`v2.1.0`）**：插板子任意一个 Type-C 口都能刷机与通信，回执自动回到发指令的串口，小白再也不怕插错口。
+2. **单芯片蓝牙复合键鼠 + 多手机可改名**：同时暴露鼠标（`Report ID 1`）与标准物理键盘（`Report ID 2`）；已开启 Scan Response，支持通过串口 `NAME <名称>` 自定义最长 24 位蓝牙名（存入 NVS，重启生效），一台电脑可同时接多块板子控制多台 iPhone。
+3. **自然微弧运动引擎（`motion.h`）**：
    - **滑屏（`NDRAG`）**：非对称 Minimum-Jerk（最小急动度）变速曲线 + 二次贝塞尔大拇指微弧 + 随机毫秒微抖动，告别死板直线；
-   - **精准点击（`TAP`）**：保持恒定线性步速，避免触发 iOS 指针非线性加速度跳档，全屏任意位置（含底栏输入框）误差 ≤ 10px。
-3. **不污染电脑剪贴板的安全输字**：纯英文/拼音走 `TYPE` 物理敲键；macOS 下中文支持通过苹果「通用剪贴板」+ 蓝牙 `Cmd+V` 1 秒输入，并在粘贴完成后**自动还原你原本的 Mac 剪贴板**。
-4. **跨 App 通用视觉操控**：本地自动叠画 OCR 编号框 + 100px 坐标标尺网格，无需为每个 App 写死坐标，接入任意 OpenAI 兼容视觉模型 API 即可用自然语言操控手机。
-5. **高危操作人工刹车闸门**：遇到付款、输入密码/验证码、登录授权、删除或公开发布信息时自动暂停交由本人确认。
-6. **零门槛浏览器在线刷机**：无需装 Arduino 或配置编译环境，打开网页 10 秒刷完。
+   - **精准点击（`TAP` / `goto_logic`）**：保持恒定线性步速，并记录相对光标位置减少频繁撞左上角 `HOME` 归零，支持可选微偏抖动（`jitter_px`）。
+4. **多机型屏幕标定预设**：内置全面屏（`646×1400`）与 16:9 老款宽屏（`788×1400`）参数预设，支持独立 JSON 标定文件覆盖与 `--slot` 槽位防误碰保护。
+5. **不污染电脑剪贴板的安全输字**：纯英文/拼音走 `TYPE` 物理敲键；macOS 下中文支持苹果「通用剪贴板」+ 蓝牙 `Cmd+V` 1 秒输入，粘贴完自动还原原剪贴板。
+6. **跨 App 通用视觉操控 + 高危刹车闸门**：本地 OCR 编号框 + 100px 标尺网格，兼容任意 OpenAI 格式视觉大模型；遇到付款、密码、验证码、删号或公开发布自动停手待确认。
+7. **零门槛浏览器在线刷机**：打开网页 10 秒刷入 `v2.1.0` 固件，无需装 Arduino。
+
+### v2.1.0 更新日志
+- 新增 OTG（`Serial`）与 COM/TTL（`Serial0`）双串口同步支持；
+- 开启 BLE Scan Response（`adv->enableScanResponse(true)`），彻底修复自定义长蓝牙名（如 `iPhone-BLE-Agent-2`）溢出导致不广播的问题；
+- 新增 `NAME [label]` 指令与 `flash.py --ble-name <名称>`，同一份预编译固件可给多台手机分配不同蓝牙名；
+- `agent/hw.py` 支持 `slot` 多机隔离、`expected_name` 防串板校验、`classic16x9`（`788×1400`）标定预设与连续相对移动降频归零；
+- `agent/screen_window.py` 支持 `--slot` 多窗口（UxPlay 动态端口 `-p 0`）；
+- **无线投屏避坑**：部分 16:9 老款 iPhone 在抖音首页等全屏视频流下会触发苹果隔空视频模式（两侧黑边无 UI），切到「我/消息」页或改用 USB QuickTime 镜像即可恢复完整画面。
+- **老用户升级提示（`v2.0 → v2.1`）**：刷完若看到 `connected=1 encrypted=1` 但 `ready=0`，在 iPhone「设置 → 蓝牙」断开重连一次（或忽略此设备重新配对）即可重新激活键鼠通道。
 
 ---
 
@@ -37,7 +53,7 @@ flowchart LR
 
 | 物品 | 推荐型号 | 避坑提示 |
 |---|---|---|
-| 核心板 | **ESP32-S3-N16R8**（16MB Flash + 8MB OPI PSRAM，双 Type-C 口） | 淘宝/拼多多约 ¥28–35；务必认准带双 Type-C 口，刷机与日常控制插标 `COM` / `TTL` 的口 |
+| 核心板 | **ESP32-S3-N16R8**（16MB Flash + 8MB OPI PSRAM，双 Type-C 口） | 淘宝/拼多多约 ¥28–35；v2.1 起插 `COM/TTL` 或 `OTG` 任意一口均可刷机和控制 |
 | 数据线 | 支持数据传输的 Type-C 线 | Mac 若用双头 C-to-C 线直插认不到串口，请换 **USB-A 转 C 数据线 + 转接头/扩展坞** |
 | 手机 | 任意 iPhone（iOS 15+） | 需开启「设置 → 辅助功能 → 触控 → 辅助触控（小白点）」 |
 
@@ -50,7 +66,7 @@ flowchart LR
 > *「拉取 `https://github.com/wenhanting/iphone-ble-agent`，按 `AGENTS.md` 自动装环境、刷入我的 ESP32-S3 固件，并一步步带我配对蓝牙和开投屏小窗。」*
 
 ### 第一步：10 秒刷入固件（网页点一下 或 AI 命令行一键刷）
-- **方式 A（网页点一下）**：把板子的 `COM`/`TTL` 口插上电脑，用 Chrome / Edge 打开 [**https://wenhanting.github.io/iphone-ble-agent/**](https://wenhanting.github.io/iphone-ble-agent/)，点「连接串口并一键刷入 v2.0 固件」；
+- **方式 A（网页点一下）**：把板子的 `COM/TTL` 或 `OTG` 口插上电脑，用 Chrome / Edge 打开 [**https://wenhanting.github.io/iphone-ble-agent/**](https://wenhanting.github.io/iphone-ble-agent/)，点「连接串口并一键刷入 v2.1 固件」；
 - **方式 B（命令行 / AI Agent 一条命令自动刷）**：
   ```bash
   git clone https://github.com/wenhanting/iphone-ble-agent.git && cd iphone-ble-agent

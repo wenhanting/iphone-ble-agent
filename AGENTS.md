@@ -9,7 +9,7 @@ This file tells any AI Agent (Claude Code, Codex, OpenClaw, Cursor, Antigravity,
 
 ## What You Cannot Do for the User (Ask Them Briefly When Needed)
 
-1. Plugging the USB-C data cable into the board's **`COM` / `TTL`** port.
+1. Plugging the USB-C data cable into either the board's **`COM` / `TTL`** or **`OTG`** port (v2.1 supports both).
 2. Enabling iPhone **AssistiveTouch** and tapping **Pair** for `iPhone-BLE-Agent` in iPhone Bluetooth settings.
 3. Supplying their own OpenAI-compatible Vision LLM API key in `.env`.
 
@@ -25,17 +25,20 @@ pip install -r requirements.txt
 ```
 This installs `pyserial`, `opencv-python-headless`, `numpy`, and `esptool`.
 
-### Step 2: Detect Board & Flash Prebuilt v2.0 Firmware (10 Seconds)
+### Step 2: Detect Board & Flash Prebuilt v2.1 Firmware (10 Seconds)
 First check connected serial ports:
 ```bash
 python agent/flash.py --list-ports
 ```
-- If no likely ESP32-S3 port appears, ask the user to plug a **data-capable** USB-C cable into the port labeled **`COM` / `TTL`** on the board. (macOS tip: if a C-to-C cable does not enumerate, use a USB-A to USB-C cable through a hub/adapter.)
-- Once a port is visible, flash the precompiled v2.0 firmware directly from `docs/manifest.json` and run automatic post-flash verification:
+- If no likely ESP32-S3 port appears, ask the user to plug a **data-capable** USB-C cable into either the **`COM` / `TTL`** or **`OTG`** port. (macOS tip: if a C-to-C cable does not enumerate, use a USB-A to USB-C cable through a hub/adapter.)
+- Once a port is visible, flash the precompiled v2.1 firmware directly from `docs/manifest.json` and run automatic post-flash verification:
 ```bash
 python agent/flash.py
+# For a second board in a multi-phone setup:
+python agent/flash.py --port <PORT_2> --ble-name iPhone-BLE-Agent-2
 ```
-- Confirm output reports `OK: 固件已成功烧录并握手通过` with `fw=2`. (Users who prefer a browser UI can also use https://wenhanting.github.io/iphone-ble-agent/ in Chrome/Edge.)
+- Confirm output reports `OK: 固件已成功烧录并握手通过` with `fw=2` and `fw_ver=2.1.0`. (Users who prefer a browser UI can also use https://wenhanting.github.io/iphone-ble-agent/ in Chrome/Edge.)
+- If upgrading a previously paired board and `connected=1 encrypted=1` stays `ready=0`, instruct the user to disconnect/reconnect (or Forget & re-pair) once in iPhone Bluetooth settings.
 
 ### Step 3: Guide User Through One-Time iPhone Pairing & Verify Both HID Channels
 Ask the user to do two quick actions on their iPhone:
