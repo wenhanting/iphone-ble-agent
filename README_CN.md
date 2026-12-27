@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/hero-banner.png" alt="iPhone-BLE-Agent — 30 元让 AI 操控真 iPhone" width="100%">
+</p>
+
 # iPhone-BLE-Agent（中文指南）
 
 **用一块 30 元的 ESP32-S3 开发板，给任意视觉大模型装上“物理蓝牙键鼠手”操控真实 iPhone。**

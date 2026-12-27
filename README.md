@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/hero-banner.png" alt="iPhone-BLE-Agent — Turn a $5 ESP32-S3 into AI's Hand" width="100%">
+</p>
+
 # iPhone-BLE-Agent
 
 **Turn a $5 ESP32-S3 board into a physical BLE Mouse + Keyboard controller for any real iPhone — powered by any Vision LLM.**
@@ -54,7 +58,7 @@ iOS intentionally locks down software-level touch injection for third-party auto
 
 | Part | Recommended Spec | Notes |
 |---|---|---|
-| MCU Board | **ESP32-S3-N16R8** (16MB Flash + 8MB OPI PSRAM, dual USB-C) | Plug into the `COM` / `TTL` port for flashing & control |
+| MCU Board | **ESP32-S3-N16R8** (16MB Flash + 8MB OPI PSRAM, dual USB-C) | Plug into either `COM`/`TTL` or `OTG` port (`v2.1` dual-port) |
 | Cable | Data-capable USB-C cable | On Mac, if C-to-C isn't detected, use USB-A to USB-C via a hub |
 | Phone | Any iPhone (iOS 15+) | Enable **Settings → Accessibility → Touch → AssistiveTouch** |
 
@@ -67,7 +71,7 @@ iOS intentionally locks down software-level touch injection for third-party auto
 > *"Clone `https://github.com/wenhanting/iphone-ble-agent`, read `AGENTS.md`, flash my ESP32-S3 board, and walk me through pairing and screen setup."*
 
 ### 1. Flash Firmware (10 Seconds — Browser or CLI)
-- **Option A — Browser One-Click**: Plug your ESP32-S3 `COM`/`TTL` port into your computer, open [**https://wenhanting.github.io/iphone-ble-agent/**](https://wenhanting.github.io/iphone-ble-agent/) in Chrome/Edge, and click **Connect & Flash v2.0 Firmware**.
+- **Option A — Browser One-Click**: Plug your ESP32-S3 `COM`/`TTL` or `OTG` port into your computer, open [**https://wenhanting.github.io/iphone-ble-agent/**](https://wenhanting.github.io/iphone-ble-agent/) in Chrome/Edge, and click **Connect & Flash v2.1 Firmware**.
 - **Option B — CLI / AI Agent One-Command**:
   ```bash
   git clone https://github.com/wenhanting/iphone-ble-agent.git && cd iphone-ble-agent
