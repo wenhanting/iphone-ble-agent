@@ -1,0 +1,48 @@
+name: 💡 Feature Request / 功能需求
+description: Suggest a new feature, gesture, OS support, or model integration / 提交新功能、新手势、Windows/Linux 适配或新模型接入需求
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing your idea! Chinese or English are both welcome.
+        欢迎用中文或英文直接描述你的想法，越具体越好！
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category / 需求类别
+      options:
+        - "BLE Gestures & Control / 蓝牙键鼠与手势动作"
+        - "Windows / Linux Support / 跨平台投屏与控制适配"
+        - "Multi-Phone & Fleet / 多手机协同与批量管理"
+        - "Vision LLM & OCR / 视觉模型接口与定位识别"
+        - "Web Flasher & CLI / 网页在线刷机与命令行工具"
+        - "Other / 其他"
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to achieve? / 想解决什么场景或痛点？
+      placeholder: e.g., I want to capture the iPhone screen natively on Windows without macOS QuickTime... / 例如：我希望在 Windows 上也能直接抓取 iPhone 投屏画面...
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Suggested solution (Optional) / 期望怎么实现？（选填）
+      placeholder: Any preferred tool, protocol, CLI flag, or workflow... / 如果有偏好的实现方式、工具或接口，可以顺手写一下
+    validations:
+      required: false
+
+  - type: input
+    id: env
+    attributes:
+      label: Your setup (Optional) / 你的环境（选填）
+      placeholder: "e.g., macOS 15 / Windows 11, ESP32-S3-N16R8, iPhone 15 Pro (iOS 18)"
+    validations:
+      required: false

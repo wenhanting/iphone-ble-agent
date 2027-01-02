@@ -8,7 +8,7 @@
 
 *免越狱 · 零手机外挂 · 标准蓝牙复合键鼠（直连苹果原生辅助触控）· 微弧自然手势 · Set-of-Mark 视觉定位*
 
-[English README](./README.md) · [**⚡ 浏览器 10 秒一键在线刷机**](https://wenhanting.github.io/iphone-ble-agent/) · [**🤖 甩给 AI 自动装机指南 (AGENTS.md)**](./AGENTS.md)
+[English README](./README.md) · [**⚡ 浏览器 10 秒一键在线刷机**](https://wenhanting.github.io/iphone-ble-agent/) · [**🤖 甩给 AI 自动装机指南 (AGENTS.md)**](./AGENTS.md) · [**💡 提需求 / 硬件适配**](https://github.com/wenhanting/iphone-ble-agent/issues/new/choose) · [**💬 讨论区**](https://github.com/wenhanting/iphone-ble-agent/discussions)
 
 ---
 
@@ -117,6 +117,17 @@ python agent/phone_agent.py "回主屏打开备忘录，帮我看看最上面两
 
 本项目基于 **MIT 协议** 开源，仅限用于 **个人无障碍辅助、移动端 UI 自动化测试、个人内容检索与嵌入式 AI 交互研究**。  
 严禁将本项目用于批量刷赞/刷评/养号、恶意爬虫或任何违反平台用户协议与法律法规的用途。使用者须自行承担合规责任。
+
+---
+
+## 需求反馈与社区共建
+
+需要适配其他开发板、补充某款 iPhone 机型的屏幕标定、想要 Windows/Linux 投屏方案、新手势动作或新视觉模型接口？欢迎直接来提需求（中英文均可）：
+
+- **💡 提交功能需求**：[点此新建功能需求 Issue](https://github.com/wenhanting/iphone-ble-agent/issues/new?template=feature_request.yml)
+- **🔧 开发板与机型适配**：[点此提交硬件/标定适配需求](https://github.com/wenhanting/iphone-ble-agent/issues/new?template=hardware_support.yml)
+- **🐛 刷机或运行报错**：[点此提交问题反馈](https://github.com/wenhanting/iphone-ble-agent/issues/new?template=bug_report.yml)
+- **💬 交流与脑暴**：[前往 GitHub Discussions 讨论区](https://github.com/wenhanting/iphone-ble-agent/discussions)
 
 ---
 

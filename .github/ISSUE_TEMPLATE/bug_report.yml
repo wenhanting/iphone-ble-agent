@@ -1,0 +1,28 @@
+name: 🐛 Bug Report / 问题反馈
+description: Report a bug in firmware flashing, BLE pairing, screen capture, or agent execution / 反馈刷机、蓝牙连接、投屏或运行报错
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: env
+    attributes:
+      label: OS, Board & iPhone Version / 电脑系统、开发板与 iPhone 版本
+      placeholder: "e.g., macOS 15.2, ESP32-S3-N16R8 (v2.1.0), iPhone 15 (iOS 18.2)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened & how to reproduce / 报错现象与复现步骤
+      placeholder: Describe what you ran and what went wrong... / 简述执行了哪一步、出现了什么异常
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or `remote_cli.py status` output (Optional) / 报错日志或 status 回执（选填）
+      placeholder: Paste terminal output here (please remove any API keys!) / 请脱敏去掉 API Key 后粘贴日志
+    validations:
+      required: false

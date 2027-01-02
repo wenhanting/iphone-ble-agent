@@ -8,7 +8,7 @@
 
 *No jailbreak. No companion app. No mobile hacking. Pure native iOS Bluetooth HID + natural curved motion + Set-of-Mark visual grounding.*
 
-[中文完整指南 (README_CN.md)](./README_CN.md) · [**⚡ 10-Second Web Flasher**](https://wenhanting.github.io/iphone-ble-agent/) · [**🤖 AI Agent Auto-Setup (AGENTS.md)**](./AGENTS.md)
+[中文完整指南 (README_CN.md)](./README_CN.md) · [**⚡ 10-Second Web Flasher**](https://wenhanting.github.io/iphone-ble-agent/) · [**🤖 AI Agent Auto-Setup (AGENTS.md)**](./AGENTS.md) · [**💡 Request a Feature**](https://github.com/wenhanting/iphone-ble-agent/issues/new/choose) · [**💬 Discussions**](https://github.com/wenhanting/iphone-ble-agent/discussions)
 
 ---
 
@@ -138,6 +138,17 @@ You can drive the ESP32-S3 from any language (Python, Node.js, Go, Rust) via new
 
 This repository is released under the **MIT License** strictly for **personal accessibility assistance, UI/QA testing, content research, and embedded AI research**.  
 Do **not** use this project for spam, fake engagement, automated scraping/botting that violates platform Terms of Service, or bypassing access controls. You are solely responsible for complying with applicable laws and platform rules.
+
+---
+
+## Feedback, Feature Requests & Community
+
+Building something with **iPhone-BLE-Agent** or need support for another ESP32 board, iPhone calibration preset, Windows/Linux capture backend, new gestures, or VLM provider? We actively welcome requests (English & Chinese both welcome):
+
+- **💡 Request a Feature**: [Open a Feature Request](https://github.com/wenhanting/iphone-ble-agent/issues/new?template=feature_request.yml)
+- **🔧 New Board / iPhone Calibration**: [Request Hardware Support](https://github.com/wenhanting/iphone-ble-agent/issues/new?template=hardware_support.yml)
+- **🐛 Report a Bug**: [Open a Bug Report](https://github.com/wenhanting/iphone-ble-agent/issues/new?template=bug_report.yml)
+- **💬 Q&A & Ideas**: [Join GitHub Discussions](https://github.com/wenhanting/iphone-ble-agent/discussions)
 
 ---
 

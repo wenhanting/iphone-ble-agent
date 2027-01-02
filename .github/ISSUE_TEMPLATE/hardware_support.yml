@@ -1,0 +1,47 @@
+name: 🔧 Hardware & iPhone Support / 开发板与机型适配
+description: Request support for another MCU board, iPhone screen calibration, or mirroring mode / 申请适配其他开发板、iPhone 屏幕标定或投屏方式
+title: "[Hardware] "
+labels: ["hardware", "enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Want us to support another ESP32 board or add a calibration preset for your iPhone model? Fill in the details below (Chinese or English).
+        希望适配新开发板或某个 iPhone 机型的屏幕坐标标定？欢迎按下面填写：
+
+  - type: input
+    id: board
+    attributes:
+      label: MCU Board Model / 开发板型号
+      placeholder: "e.g., ESP32-S3-N16R8 / ESP32-S3 SuperMini / Seeed XIAO ESP32S3"
+    validations:
+      required: true
+
+  - type: input
+    id: iphone
+    attributes:
+      label: iPhone Model & iOS Version / iPhone 机型与 iOS 版本
+      placeholder: "e.g., iPhone 16 Pro Max (iOS 18.3) / iPhone SE3 (iOS 17.6)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: mirror
+    attributes:
+      label: Screen Mirroring Mode / 投屏方式
+      options:
+        - "USB QuickTime (macOS)"
+        - "AirPlay / UxPlay"
+        - "macOS iPhone Mirroring"
+        - "Windows / Linux (Other)"
+        - "Hardware BLE control only (no screen capture)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Request or calibration details / 适配需求或偏移现象描述
+      placeholder: Describe what board/screen behavior you want supported, or paste any coordinate offset / `remote_cli.py status` output...
+    validations:
+      required: true
